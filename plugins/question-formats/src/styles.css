@@ -1,4 +1,4 @@
-.lh-cloze {
+.lh-cloze, .lh-order {
   overflow: hidden;
   border: 1px solid var(--border, #434343);
   border-radius: 0.5rem;
@@ -65,4 +65,39 @@
 .lh-cloze__answer[data-status="unmatched"] > [role="img"] { color: var(--lh-warning); }
 .lh-cloze__answer[data-status="blank"] > :first-child { color: var(--muted-foreground, #8d8d8d); font-style: italic; }
 .lh-cloze__expected { color: var(--muted-foreground, #8d8d8d); }
-.lh-cloze-markdown + .lh-cloze { margin-top: 0.75rem; }
+.lh-formats-markdown + .lh-cloze, .lh-formats-markdown + .lh-order { margin-top: 0.75rem; }
+.lh-order__list {
+  margin: 0;
+  padding: 0.5rem;
+  max-height: min(28em, 45vh);
+  overflow: auto;
+  list-style: none;
+  font-family: var(--font-prose, sans-serif);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.lh-order[data-format="code"] .lh-order__list {
+  font-family: var(--font-mono, monospace);
+  font-variant-ligatures: var(--lh-code-ligatures, none);
+  font-size: 0.875rem;
+}
+.lh-order__step {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 0.375rem;
+}
+.lh-order__step + .lh-order__step { margin-top: 0.25rem; }
+.lh-order__step[role="option"] { background: var(--muted, #262626); cursor: grab; touch-action: none; user-select: none; }
+.lh-order[data-inactive] .lh-order__step[role="option"] { cursor: default; }
+.lh-order__step[role="option"]:focus { outline: none; border-color: var(--muted-foreground, #8d8d8d); }
+.lh-order__step[data-grabbed] { border-color: var(--foreground, #e6e6e6) !important; background: color-mix(in srgb, var(--foreground, #e6e6e6) 14%, var(--muted, #262626)); cursor: grabbing; }
+.lh-order__grip { flex: none; width: 1em; color: var(--muted-foreground, #8d8d8d); }
+.lh-order__text { flex: 1; min-width: 0; white-space: pre-wrap; tab-size: 4; overflow-wrap: anywhere; }
+.lh-order__step[data-status="in-order"] .lh-order__grip { color: var(--lh-success); }
+.lh-order__step[data-status="misplaced"] .lh-order__grip { color: var(--lh-warning); }
+.lh-order__expected, .lh-order__hint { color: var(--muted-foreground, #8d8d8d); font-family: var(--font-ui, monospace); font-size: 11px; }
+.lh-order__hint { padding: 0 0.75rem 0.5rem; }
+.lh-order__live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

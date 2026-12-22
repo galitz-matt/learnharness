@@ -1,5 +1,6 @@
-import type { PluginQuestionEditorHandle, PluginQuestionEditorProps } from "learnharness-plugin-api";
+import type { PluginQuestionEditorHandle } from "learnharness-plugin-api";
 import { parseTemplate, readAnswer, type ClozeAnswer, type ClozePayload, type ClozeResult, type GapStatus } from "./cloze.ts";
+import type { EditorProps } from "./order-view.ts";
 
 const STATUS_LABEL: Record<GapStatus, string> = { correct: "correct", unmatched: "not matched", blank: "left blank" };
 
@@ -25,7 +26,7 @@ function createFrame(container: HTMLElement, payload: ClozePayload, gap: (id: st
   return frame;
 }
 
-export function mountClozeEditor(container: HTMLElement, props: PluginQuestionEditorProps<ClozePayload>): PluginQuestionEditorHandle {
+export function mountClozeEditor(container: HTMLElement, props: EditorProps<ClozePayload>): PluginQuestionEditorHandle {
   const inputs = new Map<string, HTMLInputElement>();
   let active = props.active;
   let disposed = false;
@@ -38,8 +39,8 @@ export function mountClozeEditor(container: HTMLElement, props: PluginQuestionEd
     // A learner may leave a gap they do not know, but not submit nothing.
     props.onChange({ status: Object.values(value).some(text => /\S/.test(text)) ? "ready" : "unready", value });
   };
-  const total = props.input.payload.gaps.length;
-  const frame = createFrame(container, props.input.payload, (id, index) => {
+  const total = props.payload.gaps.length;
+  const frame = createFrame(container, props.payload, (id, index) => {
     const input = container.ownerDocument.createElement("input");
     input.type = "text";
     input.className = "lh-cloze__input";
@@ -90,7 +91,7 @@ export function mountClozeEditor(container: HTMLElement, props: PluginQuestionEd
   };
 }
 
-export function mountClozeAnswered(container: HTMLElement, payload: ClozePayload, answer: ClozeAnswer, result: ClozeResult | null, signal: AbortSignal): () => void {
+export function mountClozeAnswered(container: HTMLElement, payload: ClozePayload, answer: ClozeAnswer, result: ClozeResult | null, reveal: boolean, signal: AbortSignal): () => void {
   const document = container.ownerDocument;
   const frame = createFrame(container, payload, id => {
     const gap = document.createElement("span");
@@ -107,7 +108,7 @@ export function mountClozeAnswered(container: HTMLElement, payload: ClozePayload
       mark.textContent = status === "correct" ? "✓" : status === "unmatched" ? "?" : "–";
       gap.append(mark);
       const accepted = payload.gaps.find(entry => entry.id === id)?.accepted[0];
-      if (status !== "correct" && accepted) {
+      if (reveal && status !== "correct" && accepted) {
         const expected = document.createElement("span");
         expected.className = "lh-cloze__expected";
         expected.textContent = accepted;

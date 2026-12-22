@@ -13,7 +13,7 @@ building or exercising it: plugins are trusted local code, not sandboxed extensi
 | [UI Showcase](../plugins/ui-showcase/README.md) | Runnable Community developer gallery | All 27 public UI methods, controlled values, family-local Reset and overlay ownership |
 | [Flashcards](../plugins/flashcards/README.md) | Core source reference | A complete feature: knowledge/document input, durable worker outcomes, plugin-owned storage, tree, review surfaces and settings |
 | [Coding questions](../plugins/coding-questions/README.md) | Core source reference | Teaching questions and repeated practice submissions, controlled editors, processing observations and saved-result rendering |
-| [Question formats](../plugins/question-formats/README.md) | Core source reference | Fill-in-the-blanks questions with per-gap checking in assessments and lessons |
+| [Question formats](../plugins/question-formats/README.md) | Core source reference | Two question formats sharing one renderer across assessments, lessons and practice, with per-part results |
 | [Drawing Pad](../plugins/drawing-pad/README.md) | Core source reference | Session-context actions, shortcuts, surfaces, learner-submission image attachment and acknowledgment-aware draft consumption |
 | [Rich code blocks](../plugins/rich-code-blocks/README.md) | Core source reference | Conditional fence renderers, additive instructions, settings synchronization, local assets and bounded rendering |
 | [Session Notes](../plugins/session-notes/README.md) | Core source reference | Session side panel, selection actions, editable Markdown and host syntax colours |

@@ -5,7 +5,7 @@
   "icon": "text-cursor-input",
   "version": "0.1.0",
   "minAppVersion": "0.9.0",
-  "description": "Fill-in-the-blanks questions in prose or code, with each gap checked separately.",
+  "description": "Fill-in-the-blanks and order-the-steps questions for assessments, lessons and practice.",
   "main": "main.js",
   "backend": "backend.cjs",
   "styles": "styles.css"
