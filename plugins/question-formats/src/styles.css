@@ -1,0 +1,68 @@
+.lh-cloze {
+  overflow: hidden;
+  border: 1px solid var(--border, #434343);
+  border-radius: 0.5rem;
+  background: var(--background, #141414);
+  color: var(--foreground, #e6e6e6);
+}
+.lh-cloze__header {
+  padding: 0.4rem 0.75rem;
+  border-bottom: 1px solid var(--border, #434343);
+  color: var(--muted-foreground, #8d8d8d);
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.lh-cloze__body {
+  padding: 0.75rem;
+  max-height: min(28em, 45vh);
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--font-prose, sans-serif);
+  font-size: 1rem;
+  line-height: 2.1;
+}
+.lh-cloze[data-format="code"] .lh-cloze__body {
+  white-space: pre;
+  overflow-wrap: normal;
+  tab-size: 4;
+  font-family: var(--font-mono, monospace);
+  font-variant-ligatures: var(--lh-code-ligatures, none);
+  font-size: 0.875rem;
+}
+.lh-cloze__input {
+  max-width: 100%;
+  margin: 0 0.15rem;
+  padding: 0.1rem 0.4rem;
+  border: 0;
+  border-bottom: 1.5px solid var(--muted-foreground, #8d8d8d);
+  border-radius: 0.25rem 0.25rem 0 0;
+  background: var(--muted, #262626);
+  color: inherit;
+  font: inherit;
+  line-height: 1.4;
+}
+.lh-cloze__input:focus {
+  outline: none;
+  border-bottom-color: var(--foreground, #e6e6e6);
+  background: color-mix(in srgb, var(--foreground, #e6e6e6) 14%, var(--muted, #262626));
+}
+.lh-cloze__answer {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin: 0 0.15rem;
+  padding: 0 0.4rem;
+  border-bottom: 1.5px solid var(--muted-foreground, #8d8d8d);
+  border-radius: 0.25rem 0.25rem 0 0;
+  background: var(--muted, #262626);
+  line-height: 1.5;
+}
+.lh-cloze__answer[data-status="correct"] { border-bottom-color: var(--lh-success); }
+.lh-cloze__answer[data-status="correct"] > [role="img"] { color: var(--lh-success); }
+.lh-cloze__answer[data-status="unmatched"] { border-bottom-color: var(--lh-warning); }
+.lh-cloze__answer[data-status="unmatched"] > [role="img"] { color: var(--lh-warning); }
+.lh-cloze__answer[data-status="blank"] > :first-child { color: var(--muted-foreground, #8d8d8d); font-style: italic; }
+.lh-cloze__expected { color: var(--muted-foreground, #8d8d8d); }
+.lh-cloze-markdown + .lh-cloze { margin-top: 0.75rem; }

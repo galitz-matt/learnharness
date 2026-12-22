@@ -13,6 +13,7 @@ building or exercising it: plugins are trusted local code, not sandboxed extensi
 | [UI Showcase](../plugins/ui-showcase/README.md) | Runnable Community developer gallery | All 27 public UI methods, controlled values, family-local Reset and overlay ownership |
 | [Flashcards](../plugins/flashcards/README.md) | Core source reference | A complete feature: knowledge/document input, durable worker outcomes, plugin-owned storage, tree, review surfaces and settings |
 | [Coding questions](../plugins/coding-questions/README.md) | Core source reference | Teaching questions and repeated practice submissions, controlled editors, processing observations and saved-result rendering |
+| [Question formats](../plugins/question-formats/README.md) | Core source reference | Fill-in-the-blanks questions with per-gap checking in assessments and lessons |
 | [Drawing Pad](../plugins/drawing-pad/README.md) | Core source reference | Session-context actions, shortcuts, surfaces, learner-submission image attachment and acknowledgment-aware draft consumption |
 | [Rich code blocks](../plugins/rich-code-blocks/README.md) | Core source reference | Conditional fence renderers, additive instructions, settings synchronization, local assets and bounded rendering |
 | [Session Notes](../plugins/session-notes/README.md) | Core source reference | Session side panel, selection actions, editable Markdown and host syntax colours |
@@ -25,7 +26,7 @@ of replacing these primary examples.
 
 ## Core references are not Community packages
 
-The IDs **`flashcards`**, **`coding-questions`**, **`drawing-pad`**,
+The IDs **`flashcards`**, **`coding-questions`**, **`question-formats`**, **`drawing-pad`**,
 **`rich-code-blocks`** and **`session-notes`** are reserved for app-shipped Core plugins, even when a Core
 package is disabled, broken or missing. Their sources are included for study and
 adaptation, not installation as Community duplicates. Enable the app-supplied features
@@ -59,6 +60,7 @@ The downloaded authoring kit preserves the repository layout:
   plugins/
     flashcards/
     coding-questions/
+    question-formats/
     drawing-pad/
     rich-code-blocks/
     session-notes/
