@@ -23,7 +23,7 @@ import { nextOverrides } from "../components/settings/keyboard-section.tsx";
 import { classifyKeys, keyStatusLine, providerKeyLabel, type ProviderKeyInfo } from "../components/settings/keys-section.tsx";
 import { AUTH_KEYS, AUTH_PROVIDER_KEYS } from "../src/core/auth-keys.ts";
 import type { AgentSettings, AuthKeyStatus, ModelsSettings } from "../src/core";
-import { resolveSettings, slotsConfigured } from "../src/core";
+import { quizMechanicsOf, resolveSettings, slotsConfigured } from "../src/core";
 import { setupStage } from "../components/setup-dialog.tsx";
 
 const mocha = BUILTIN_THEMES.find((t) => t.id === "catppuccin-mocha")!;
@@ -477,6 +477,9 @@ describe("composeQuizMechanics (the segmented control's write)", () => {
 		const before: AgentSettings = { tools: { research: false }, prompts: { teacher: true } } as AgentSettings;
 		const free = composeQuizMechanics(before, "free");
 		assert.equal(free.tools?.explain, true);
+		const mixed = composeQuizMechanics(free, "mixed");
+		assert.equal(Object.hasOwn(mixed.tools ?? {}, "explain"), false, "mixed is the absent key, so it clears an earlier choice");
+		assert.deepEqual([mixed, free, composeQuizMechanics(before, "choice")].map((agent) => quizMechanicsOf(agent.tools?.explain)), ["mixed", "free", "choice"]);
 		const choice = composeQuizMechanics(before, "choice");
 		assert.equal(choice.tools?.explain, false);
 		for (const after of [free, choice]) {

@@ -73,6 +73,8 @@ import {
 	type ModelSlotName,
 	type ModelsSettings,
 	type SearchEngineId,
+	quizMechanicsOf,
+	type QuizMechanics,
 } from "@/src/core";
 import type { ThinkingLevel } from "@earendil-works/pi-agent-core";
 import { prettyModel } from "@/components/usage-format";
@@ -188,13 +190,13 @@ export function composeWorkerRequestConcurrency(
 	return { ok: true, settings: next };
 }
 
-/** The quizzing mechanics (owner 2026-09-27): a segmented control, not a
- *  toggle — exactly one mechanic is ever active. `explain: true` arms
- *  free-recall (explain in, quiz out); anything else is multiple choice.
+/** The quizzing mechanics: a segmented control over three modes, stored as
+ *  `explain`: true = free recall, false = multiple choice, absent = mixed.
  *  `quiz` itself is never written (mechanics-managed — see quizMechanics
  *  in agent/tools.ts). Pure — exported for tests. */
-export function composeQuizMechanics(agent: AgentSettings | undefined, mechanics: "choice" | "free"): AgentSettings {
-	return { ...agent, tools: { ...agent?.tools, explain: mechanics === "free" } };
+export function composeQuizMechanics(agent: AgentSettings | undefined, mechanics: QuizMechanics): AgentSettings {
+	const { explain: _explain, ...tools } = agent?.tools ?? {};
+	return { ...agent, tools: mechanics === "mixed" ? tools : { ...tools, explain: mechanics === "free" } };
 }
 
 /** Compose the prober graph-tools toggle (wave 7): its own key in the
@@ -803,24 +805,17 @@ export function AgentSection({
 						onChange={(on) => onSectionChange(composeTool(agent, QUERY_SESSIONS_TOOL, on))}
 					/>
 				</SettingsRow>
-				{/* The quizzing mechanic (owner 2026-09-27): segmented — exactly one
-				    of Multiple choice / Free recall is active; the choice swaps which
-				    quizzing tool BOTH agents carry (prober checks + teach checks).
-				    Persisted as agent.tools.explain; absent = Multiple choice. */}
-				{(() => {
-					const free = agent?.tools?.explain === true;
-					return (
-						<SettingsRow
-							label="Quizzing"
-							hint="How both tutors check your understanding"
-							testid="quiz-mechanics-row"
-						>
-							<SettingsSegmentedControl label="Quizzing mechanics" testidPrefix="quiz-mechanics"
-								options={[{ value: "choice", label: "Multiple choice" }, { value: "free", label: "Free recall" }]}
-								value={free ? "free" : "choice"} onChange={(next) => onSectionChange(composeQuizMechanics(agent, next))} />
-						</SettingsRow>
-					);
-				})()}
+				{/* Sets which graded question tools BOTH agents carry (prober checks
+				    + teach checks). Persisted as agent.tools.explain; absent = Mixed. */}
+				<SettingsRow
+					label="Quizzing"
+					hint="How both tutors check your understanding. Mixed lets them choose for each question."
+					testid="quiz-mechanics-row"
+				>
+					<SettingsSegmentedControl label="Quizzing mechanics" testidPrefix="quiz-mechanics"
+						options={[{ value: "mixed", label: "Mixed" }, { value: "choice", label: "Multiple choice" }, { value: "free", label: "Free recall" }]}
+						value={quizMechanicsOf(agent?.tools?.explain)} onChange={(next) => onSectionChange(composeQuizMechanics(agent, next))} />
+				</SettingsRow>
 				{TOGGLE_TOOLS.map((id) => (
 					<SettingsRow
 						key={id}

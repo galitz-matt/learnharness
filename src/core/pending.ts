@@ -89,9 +89,17 @@ export const TOGGLEABLE_TOOLS = ["research", "demo", "visual", "pdf"] as const;
 export const QUERY_SESSIONS_TOOL = "query_sessions";
 
 /** Writable agent.tools keys: the job toggles, the main-session memory
- * switch, and the quizzing-mechanics switch (`explain: true` arms free
- * recall). `quiz` itself stays mechanics-managed, not individually writable. */
+ * switch, and the quizzing-mechanics switch (see quizMechanicsOf). `quiz` itself stays mechanics-managed, not individually writable. */
 export const WRITABLE_TOOL_KEYS = [...TOGGLEABLE_TOOLS, "explain", QUERY_SESSIONS_TOOL] as const;
+
+/** Which graded question tools the tutors carry. */
+export type QuizMechanics = "choice" | "free" | "mixed";
+
+/** `agent.tools.explain`: true = free recall, false = multiple choice,
+ *  absent = mixed. Shared by the tool registries and Settings. */
+export function quizMechanicsOf(explain: boolean | undefined): QuizMechanics {
+	return explain === undefined ? "mixed" : explain ? "free" : "choice";
+}
 
 /** The resolved settings → factory seam shape (Platform wires chat-handler
  *  to pass this through from the settings record; storage and defaults are
