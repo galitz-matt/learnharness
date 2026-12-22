@@ -6,6 +6,7 @@ import { languages } from "@codemirror/language-data";
 import { oneDarkHighlightStyle } from "@codemirror/theme-one-dark";
 import type { PluginQuestionAnswerState, PluginQuestionEditorHandle, PluginQuestionEditorProps, PluginProblemEditorHandle, PluginProblemEditorProps } from "learnharness-plugin-api";
 import { isReady, normalizeLineEndings, type CodingPayload, type CodingQuestionPayload } from "./contract.ts";
+import { mountRun, type RunCode } from "./run-view.ts";
 import { supportsSyntaxDiagnostics, syntaxDiagnosticsExtension } from "./diagnostics.ts";
 
 export function findLanguage(name: string): LanguageDescription | null {
@@ -19,7 +20,7 @@ function codeFromAnswer(answer: PluginQuestionAnswerState): string {
 }
 
 /** Every editor is owned by one host mount; no global editor or plugin draft store. */
-function createCodeView(container: HTMLElement, language: string, code: string, active: boolean, onChange?: (code: string) => void) {
+function createCodeView(container: HTMLElement, language: string, code: string, active: boolean, onChange?: (code: string) => void, onRun?: () => void) {
   const document = container.ownerDocument;
   const frame = document.createElement("div");
   frame.className = "lh-coding-question";
@@ -53,6 +54,7 @@ function createCodeView(container: HTMLElement, language: string, code: string, 
         EditorView.contentAttributes.of({ "aria-label": onChange ? "Code answer" : "Submitted code" }),
         editable.of([EditorState.readOnly.of(!active), EditorView.editable.of(active)]),
         languageSupport.of([]),
+        ...(onRun ? [keymap.of([{ key: "Alt-Enter", run: () => { onRun(); return true; } }])] : []),
         keymap.of([...standardKeymap, ...historyKeymap].filter(binding => ![binding.key, binding.mac, binding.win, binding.linux].some(key => key !== undefined && reservedKeys.has(key)))),
         EditorView.updateListener.of(update => {
           if (update.docChanged && !disposed && !applyingControlledUpdate && onChange) onChange(update.state.doc.toString());
@@ -182,7 +184,7 @@ type CodeEditorProps = Pick<PluginQuestionEditorProps, "answer" | "active" | "si
   readonly input: { payload: Pick<CodingPayload, "language" | "starterCode"> };
 };
 
-function mountCodeEditor(container: HTMLElement, props: CodeEditorProps): PluginQuestionEditorHandle {
+function mountCodeEditor(container: HTMLElement, props: CodeEditorProps, runCode?: RunCode): PluginQuestionEditorHandle {
   let disposed = false;
   let active = props.active;
   let widthMeasurement: AbortController | undefined;
@@ -191,14 +193,21 @@ function mountCodeEditor(container: HTMLElement, props: CodeEditorProps): Plugin
   const publish = (code: string) => {
     if (!disposed && !props.signal.aborted) props.onChange({ status: isReady(code) ? "ready" : "unready", value: code });
   };
+  let runner: ReturnType<typeof mountRun> | undefined;
   const editor = createCodeView(container, props.input.payload.language, initialCode, active, code => {
     if (active) publish(code);
-  });
+    runner?.edited();
+  }, runCode && (() => runner?.run()));
+  if (runCode) {
+    runner = mountRun(editor.frame, () => editor.view.state.doc.toString(), runCode);
+    runner.setActive(active);
+  }
   const dispose = () => {
     if (disposed) return;
     disposed = true;
     widthMeasurement?.abort();
     props.signal.removeEventListener("abort", dispose);
+    runner?.dispose();
     editor.dispose();
   };
   if (props.signal.aborted) dispose();
@@ -211,6 +220,8 @@ function mountCodeEditor(container: HTMLElement, props: CodeEditorProps): Plugin
       if (disposed) return;
       active = next.active;
       editor.update(codeFromAnswer(next.answer), active);
+      runner?.setActive(active);
+      runner?.edited();
     },
     focus() { if (!disposed && active) editor.view.focus(); },
     getPreferredContentWidth() {
@@ -228,16 +239,16 @@ function mountCodeEditor(container: HTMLElement, props: CodeEditorProps): Plugin
   };
 }
 
-export function mountAnswerEditor(container: HTMLElement, props: PluginQuestionEditorProps<CodingQuestionPayload>): PluginQuestionEditorHandle {
-  return mountCodeEditor(container, props);
+export function mountAnswerEditor(container: HTMLElement, props: PluginQuestionEditorProps<CodingQuestionPayload>, runCode?: RunCode): PluginQuestionEditorHandle {
+  return mountCodeEditor(container, props, runCode);
 }
 
 /** Adapt only the public controlled-state vocabulary; no fabricated question identity. */
-export function mountSubmissionEditor(container: HTMLElement, props: PluginProblemEditorProps<CodingPayload>): PluginProblemEditorHandle {
+export function mountSubmissionEditor(container: HTMLElement, props: PluginProblemEditorProps<CodingPayload>, runCode?: RunCode): PluginProblemEditorHandle {
   const handle = mountCodeEditor(container, {
     input: props.input, signal: props.signal, active: props.active,
     answer: props.submission, onChange: props.onChange,
-  });
+  }, runCode);
   return {
     ...handle,
     update(next) { handle.update({ answer: next.submission, active: next.active }); },

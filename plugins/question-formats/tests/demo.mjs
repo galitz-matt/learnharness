@@ -1,6 +1,6 @@
 /** Try the question formats in the real app with a scripted model: no provider, key or learner data.
  * Run from the checkout after `npm run plugins:build-core`: node plugins/question-formats/tests/demo.mjs
- * PORT defaults to 3100. Everything is written to a disposable temp directory. */
+ * PORT defaults to 3100; DEMO_START=0-4 picks the first question. Everything is written to a disposable temp directory. */
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
@@ -33,10 +33,15 @@ const order = [
     format: "code", language: "Python",
     steps: [["l1", "def count(words):"], ["l2", "    totals = {}"], ["l3", "    for word in words:"], ["l4", "        totals[word] = totals.get(word, 0) + 1"], ["l5", "    return totals"]].map(([id, text]) => ({ id, text })) } },
 ];
+const coding = { question: "Write `square(x)` so it returns x multiplied by itself.", payload: {
+  language: "Python", starterCode: "def square(x):\n    pass\n",
+  modelSolution: "```python\ndef square(x):\n    return x * x\n```",
+  run: { program: "python3", args: ["-"], code: "exec(open('answer.txt').read())\nfor x in (2, 5):\n    print(f'square({x}) =', square(x))\n" },
+  tests: { program: "python3", args: ["-"], code: "import json, sys\nscope = {}\nexec(open('answer.txt').read(), scope)\ncases = []\nfor name, x, want in [('a positive number', 3, 9), ('a negative number', -2, 4), ('zero', 0, 0)]:\n    try: got = scope['square'](x)\n    except Exception as error: got = repr(error)\n    cases.append({'name': name, 'passed': got == want, 'expected': repr(want), 'actual': repr(got)})\njson.dump(cases, open('results.json', 'w'))\nsys.exit(0 if all(c['passed'] for c in cases) else 1)\n" } } };
 // Alternate formats so every message shows something different.
-const questions = [{ tool: "fill_blanks", ...cloze[0] }, { tool: "order_steps", ...order[0] }, { tool: "fill_blanks", ...cloze[1] }, { tool: "order_steps", ...order[1] }];
-const problems = questions.map(({ tool, question, payload: { explanation, ...payload } }) => ({ tool: `${tool}_problem`, statement: question, mode: "recall", modelSolution: explanation ?? "The model solution appears here.", payload }));
-let posed = 0;
+const questions = [{ tool: "coding_question", ...coding }, { tool: "fill_blanks", ...cloze[0] }, { tool: "order_steps", ...order[0] }, { tool: "fill_blanks", ...cloze[1] }, { tool: "order_steps", ...order[1] }];
+const problems = questions.map(({ tool, question, payload: { explanation, modelSolution, ...payload } }) => ({ tool: tool === "coding_question" ? "coding_problem" : `${tool}_problem`, statement: question, mode: "recall", modelSolution: modelSolution ?? explanation ?? "The model solution appears here.", payload }));
+let posed = Number(process.env.DEMO_START ?? 0);
 const mock = http.createServer((req, res) => {
   if (req.method === "GET") { res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ object: "list", data: [{ id: model, object: "model", owned_by: "demo" }] })); return; }
   let body = "";
@@ -106,8 +111,9 @@ for (;;) {
   if (Date.now() > deadline) { console.error("App did not start in 90 seconds."); stop(); }
   await new Promise(resolve => setTimeout(resolve, 500));
 }
-const enabled = await fetch(`${base}/api/plugins/question-formats`, { method: "PUT", headers, body: JSON.stringify({ enabled: true }) });
+const enable = id => fetch(`${base}/api/plugins/${id}`, { method: "PUT", headers, body: JSON.stringify({ enabled: true }) });
+const enabled = await enable("question-formats"), coded = await enable("coding-questions");
 const etag = (await fetch(`${base}/api/custom-provider`)).headers.get("etag");
 const provider = await fetch(`${base}/api/custom-provider`, { method: "POST", headers: { ...headers, "If-Match": etag }, body: JSON.stringify({ baseUrl: `http://127.0.0.1:${mock.address().port}/v1`, authMode: "keyless" }) });
-for (const [name, response] of [["plugin", enabled], ["provider", provider]]) if (!response.ok) console.error(`Could not set up ${name}: ${response.status} ${await response.text()}`);
+for (const [name, response] of [["question formats", enabled], ["coding questions", coded], ["provider", provider]]) if (!response.ok) console.error(`Could not set up ${name}: ${response.status} ${await response.text()}`);
 console.log(`\nLesson demo:   ${base}/chat/${chatId}\nPractice demo: ${base}/chat/chat_formats_practice\n`);

@@ -1,10 +1,11 @@
 import { spawn } from "node:child_process";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { lstat, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { CodingTestResult, CodingTests } from "./test-result.ts";
+import { readTestCases, type CodingTestCase, type CodingTestResult, type CodingTests } from "./test-result.ts";
 
 const TIMEOUT_MS = 30_000;
 const OUTPUT_LIMIT = 64 * 1024;
+export const CASES_FILE = "results.json";
 
 function checkAbort(signal?: AbortSignal): void {
   if (signal?.aborted) throw new DOMException("Test run aborted", "AbortError");
@@ -167,6 +168,16 @@ async function observeProcess(
   });
 }
 
+/** The driver's optional structured report. Missing, oversized or invalid files are ignored. */
+async function readCases(workspace: string): Promise<CodingTestCase[] | undefined> {
+  const file = path.join(workspace, CASES_FILE);
+  try {
+    const stat = await lstat(file);
+    if (!stat.isFile() || stat.size > OUTPUT_LIMIT) return undefined;
+    return readTestCases(JSON.parse(await readFile(file, "utf8")));
+  } catch { return undefined; }
+}
+
 /** Run the teacher's process recipe verbatim, without interpreting its language. */
 export async function runTests({ dataDirectory, questionId, answer, tests, signal }: {
   dataDirectory: string;
@@ -192,7 +203,9 @@ export async function runTests({ dataDirectory, questionId, answer, tests, signa
     checkAbort(signal);
     await writeFile(path.join(workspace, "answer.txt"), answer, "utf8");
     checkAbort(signal);
-    return await observeProcess(workspace, tests, signal);
+    const result = await observeProcess(workspace, tests, signal);
+    const cases = await readCases(workspace);
+    return cases ? { ...result, cases } : result;
   } finally {
     try {
       if (workspace !== undefined) await rm(workspace, { recursive: true, force: true });

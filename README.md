@@ -16,6 +16,8 @@
   <a href="https://discord.gg/5tCHHQEB2e">Discord</a>
 </p>
 
+> **This is a fork** that adds richer assessments: mixed question formats, fill-in-the-blanks, order-the-steps, and a code editor you can run before submitting. See [HOWTOUSE.md](HOWTOUSE.md).
+
 LearnHarness uses AI agents to plan and teach lessons from your current understanding to your goal. It builds a detailed picture of what you understand and how you reason. That picture is updated as you learn.
 
 Instead of just giving you an explanation, it uses your answers and thinking to decide what you need next. Teaching builds understanding one reasoning step at a time. Practice makes it usable. A persistent knowledge graph carries it across sessions.

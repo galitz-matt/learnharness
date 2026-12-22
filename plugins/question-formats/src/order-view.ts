@@ -1,6 +1,13 @@
 import type { PluginQuestionAnswerState, PluginQuestionEditorHandle } from "learnharness-plugin-api";
 import { readOrder, shuffledSteps, type OrderAnswer, type OrderPayload, type OrderResult } from "./order.ts";
 
+/** Indentation becomes padding, so a long code line wraps under its own start instead of below it. */
+function setStepText(element: HTMLElement, value: string): void {
+  const indent = /^[ \t]*/.exec(value)?.[0] ?? "";
+  element.textContent = value.slice(indent.length);
+  if (indent) element.style.paddingLeft = `${indent.replaceAll("\t", "    ").length}ch`;
+}
+
 export type EditorProps<Q> = {
   readonly payload: Q;
   readonly seed: string;
@@ -64,7 +71,7 @@ export function mountOrderEditor(container: HTMLElement, props: EditorProps<Orde
     grip.textContent = "⠿";
     const text = document.createElement("span");
     text.className = "lh-order__text";
-    text.textContent = texts.get(id) ?? "";
+    setStepText(text, texts.get(id) ?? "");
     row.append(grip, text);
     row.addEventListener("focus", () => { current = id; paint(); });
     row.addEventListener("pointerdown", event => {
@@ -177,7 +184,7 @@ export function mountOrderAnswered(container: HTMLElement, payload: OrderPayload
     }
     const text = document.createElement("span");
     text.className = "lh-order__text";
-    text.textContent = payload.steps.find(step => step.id === id)?.text ?? id;
+    setStepText(text, payload.steps.find(step => step.id === id)?.text ?? id);
     row.append(text);
     if (reveal && status === "misplaced") {
       const expected = document.createElement("span");

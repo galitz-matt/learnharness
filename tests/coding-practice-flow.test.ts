@@ -47,7 +47,7 @@ test("real coding registration poses once, processes revisions before continuati
   assert.equal(practice.questionTypes, undefined);
   assert.equal(teacher.questionTypes?.length, 1);
   assert.equal(teacher.problemTypes, undefined);
-  assert.equal(prober.questionTypes, undefined);
+  assert.deepEqual(prober.questionTypes?.map(type => type.definition.probe?.toolName), ["coding_question_probe"]);
   assert.equal(prober.problemTypes, undefined);
   assert.equal(host.list().find(plugin => plugin.id === pluginId)!.error, undefined, "Question and problem can share local type ID code without a tool collision");
   const tool = pluginProblemTools(practice.problemTypes!, chat.id, { problemActive: false })[0]!;

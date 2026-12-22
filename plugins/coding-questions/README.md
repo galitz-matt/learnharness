@@ -46,8 +46,8 @@ plugin. App packaging is a separate host operation.
 
 ## Question and test contract
 
-The plugin contributes `coding_question` only to the **teacher**, not the prober or
-practice agent. Practice agents separately receive `coding_problem` (see below). The native tool receives the host's `question`, `type`
+The plugin contributes `coding_question` to the **teacher** and `coding_question_probe`, with
+the same payload, to the **prober** for the opening assessment. Practice agents separately receive `coding_problem` (see below). The native tool receives the host's `question`, `type`
 (`predict`/`check`), `nodeId`, and this payload:
 
 ```ts
@@ -60,8 +60,19 @@ practice agent. Practice agents separately receive `coding_problem` (see below).
     args: string[];
     code: string;
   };
+  run?: { program: string; args: string[]; code?: string };
 }
 ```
+
+**Run** (the button, or Alt+Enter in the editor) executes the current code with the `run` recipe and
+shows its output without submitting, saving or grading. The same workspace, limits and lack of
+sandboxing apply. The browser sends only the question's ID and the code; the backend takes the
+program from the saved question. Questions without `run` have no button.
+
+**Per-test results:** a test driver may write `results.json` in the working directory, an array of up
+to 50 `{name, passed, expected?, actual?}`. It is saved as `cases` on the result and shown as a list
+above Test output. A missing or malformed file is ignored. The exit status still decides whether the
+tests passed.
 
 Every **new** question requires tests and a nonblank Markdown **modelSolution**, authored
 in the original question call. The solution contains fenced model code and may include
@@ -129,10 +140,11 @@ The saved grading result has this product-owned JSON shape:
   stdoutTruncated: boolean;
   stderrTruncated: boolean;
   message?: string;
+  cases?: { name: string; passed: boolean; expected?: string; actual?: string }[];
 }
 ```
 
-Exit 0 shows a green **Tests passed** badge; nonzero shows red **Tests failed**.
+With `cases`, the badge counts them. Otherwise exit 0 shows a green **Tests passed** badge; nonzero shows red **Tests failed**.
 Missing programs, launch errors, timeouts, or unexpected signal termination show
 neutral **Could not run tests**. An unexpected grader/workspace failure is recorded by
 the host as `grading.error` and also gets the neutral presentation. All these completed
@@ -203,6 +215,7 @@ The host supplies the common fields:
     language: string;
     starterCode?: string;
     tests: { program: string; args: string[]; code: string };
+    run?: { program: string; args: string[]; code?: string };
   };
 }
 ```

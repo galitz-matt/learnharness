@@ -1,5 +1,5 @@
 import type { PluginFrontendContext, PluginProblemRenderer, PluginQuestionRenderer } from "learnharness-plugin-api";
-import { QUESTION_TYPE_ID, PROBLEM_TYPE_ID, type CodingPayload, type CodingQuestionPayload } from "./contract.ts";
+import { QUESTION_TYPE_ID, PROBLEM_TYPE_ID, readRun, type CodingPayload, type CodingQuestionPayload } from "./contract.ts";
 import { mountAnswered, mountAnswerEditor, mountSubmissionEditor } from "./editor.ts";
 import { mountTestResult, testResultBadge } from "./result-view.ts";
 import { mountModelSolution } from "./solution-view.ts";
@@ -22,11 +22,20 @@ function mountRecordedTests(container: HTMLElement, ctx: PluginFrontendContext, 
   return mountTestResult(footerContainer ?? container, ctx.ui, recordedTestResult(outcome), signal, legacyBadge);
 }
 
+/** Undefined without a run recipe, which leaves the button out. The backend looks the recipe up itself. */
+const runner = (ctx: PluginFrontendContext, chatId: string, id: string, payload: unknown) => readRun(payload)
+  ? async (code: string) => {
+    const result = readTestResult(await ctx.call("run", { chatId, id, code }));
+    if (!result) throw new Error("The run result could not be read.");
+    return result;
+  }
+  : undefined;
+
 export function activate(ctx: PluginFrontendContext): () => void {
   const unregisterQuestion = ctx.registerQuestionRenderer({
     id: QUESTION_TYPE_ID,
     supportedContractVersions: [1],
-    mountAnswerEditor,
+    mountAnswerEditor: (container, props) => mountAnswerEditor(container, props, runner(ctx, props.chatId, props.questionId, props.input.payload)),
     formatGradingBadge: formatTestBadge,
     mountAnswered(container, props) {
       if (props.signal.aborted) return;
@@ -53,7 +62,7 @@ export function activate(ctx: PluginFrontendContext): () => void {
   const unregisterProblem = ctx.registerProblemRenderer({
     id: PROBLEM_TYPE_ID,
     supportedContractVersions: [1],
-    mountSubmissionEditor,
+    mountSubmissionEditor: (container, props) => mountSubmissionEditor(container, props, runner(ctx, props.chatId, props.problemId, props.input.payload)),
     formatProcessingBadge: formatTestBadge,
     mountSubmitted(container, props) {
       if (props.signal.aborted) return;
