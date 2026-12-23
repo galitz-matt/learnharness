@@ -59,8 +59,8 @@ It prints two links: a lesson and a practice session.
 
 ## If the page keeps reloading
 
-The development cache can be damaged when the server is stopped mid-write. Stop the server, delete the
-`.next` folder (it is rebuilt automatically) and start again.
+This happened twice after a restart during development. The cause is not known. Close the browser tab,
+stop the server, delete the `.next` folder (it is rebuilt automatically) and start again.
 
 ## Get updates from the original project
 
