@@ -12,6 +12,8 @@ When you have more than one quizzing tool, choose per question. Start from what 
 - **Does he see what depends on what?** Ordering steps, if you have it.
 - **Can he actually write it?** A coding question, if you have it and the material is code.
 
+Multiple choice is not the default. Use it only when you can name the wrong model behind each option. Predictions, traces and checks can use any format.
+
 Do not settle into one format. If the last two graded questions used the same one, use another unless it is clearly the best fit again. Never pick a format just for variety when it would measure the wrong thing, and weigh the effort: several long free-recall answers in a row are tiring.
 
 ### Building graded questions — the invariant craft
