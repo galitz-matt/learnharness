@@ -20,17 +20,36 @@ cd learnharness && git switch feat/richer-assessments && npm ci && npm run plugi
 
 ## Start
 
+**As a Mac app (Apple Silicon):** open **LearnHarness Plus** from Applications. To build it, or to
+update it after changing the code:
+
+```bash
+npm run desktop:plus
+```
+
+Open the `.dmg` in `dist/plus`, then drag the app to Applications. When updating, quit the app first
+and choose Replace. Your chats are kept.
+
+- It runs beside the official LearnHarness app, with its own chats, settings and logins in
+  `~/Library/Application Support/LearnHarness Plus`.
+- It never updates itself.
+- It is signed for this Mac only. Another Mac will show a security warning.
+
+**In a browser, for development:**
+
 ```bash
 npm run dev
 ```
 
-Open http://localhost:3000. Press Ctrl+C in the terminal to stop.
+Open http://localhost:3000. Press Ctrl+C in the terminal to stop. This version keeps its own chats in
+the `data` folder here, separate from the app.
 
 ## Set up (once)
 
 1. **Settings → Providers:** connect a model. For Claude Code, turn on External CLI → Claude Code.
 2. Choose your models when the app asks.
-3. **Settings → Core plugins:** turn on **Question formats** and **Coding questions**. Both start off.
+3. **Settings → Core plugins:** turn on **Question formats** and **Coding questions**. They are
+   already on in LearnHarness Plus, and start off in the browser version.
 4. **Settings → Agent → Quizzing:** **Mixed** is the default. Choose Multiple choice or Free recall to
    use only that one. The plugin formats stay available in every mode.
 

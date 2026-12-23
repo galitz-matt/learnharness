@@ -1,0 +1,26 @@
+# LearnHarness Plus — this fork's Mac app, installed beside the official one.
+# Build with `npm run desktop:plus`. Everything not listed comes from electron-builder.yml.
+extends: ./electron-builder.yml
+appId: io.github.galitz-matt.learnharness-plus
+productName: LearnHarness Plus
+directories:
+  output: dist/plus
+extraMetadata:
+  # Read by electron/edition.cjs.
+  lhEdition:
+    name: LearnHarness Plus
+    updates: false
+    enabledPlugins:
+      - question-formats
+      - coding-questions
+# The hook only matters for the Icon Composer icon, which needs Xcode.
+afterPack: null
+mac:
+  icon: build/icon-plus.icns
+  # Signed for this Mac only: no Apple developer certificate, so no notarization.
+  # Library validation would reject Electron's own frameworks under this signature.
+  identity: "-"
+  hardenedRuntime: false
+  notarize: false
+  artifactName: "LearnHarness-Plus-${version}-${arch}.${ext}"
+publish: null
