@@ -42,6 +42,8 @@ Open http://localhost:3000. Press Ctrl+C in the terminal to stop.
 | Order the steps | Drag, or press Space to pick up a step, ↑ ↓ to move it, Space to drop it. Enter submits. |
 | Code | **Run** or Alt+Enter tries your code without submitting. Ctrl/Cmd+Enter submits and runs the tests. |
 
+From the thinking box, Tab returns to the answer. Shift+Tab does nothing.
+
 In lessons, the expected answers appear after you submit. In practice you see only what matched, so you
 can try again.
 
